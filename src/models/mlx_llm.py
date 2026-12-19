@@ -10,10 +10,19 @@ from models.local_llm import LLM, GenerationResult
 class MLXLLM(LLM):
     """Runs an MLX-format causal LM (e.g. a 4-bit mlx-community build)."""
 
-    def __init__(self, model_name: str):
+    def __init__(
+        self,
+        model_name: str,
+        top_p: float | None = None,
+        top_k: int | None = None,
+        repetition_penalty: float | None = None,
+    ):
         from mlx_lm import load
 
         self.model_name = model_name
+        self.top_p = top_p
+        self.top_k = top_k
+        self.repetition_penalty = repetition_penalty
         self.model, self.tokenizer = load(model_name)
 
     def generate(
@@ -23,7 +32,7 @@ class MLXLLM(LLM):
         max_new_tokens: int = 512,
     ) -> GenerationResult:
         from mlx_lm import stream_generate
-        from mlx_lm.sample_utils import make_sampler
+        from mlx_lm.sample_utils import make_logits_processors, make_sampler
 
         messages = [{"role": "user", "content": prompt}]
         input_text = self.tokenizer.apply_chat_template(
@@ -38,7 +47,15 @@ class MLXLLM(LLM):
             self.tokenizer,
             input_ids,
             max_tokens=max_new_tokens,
-            sampler=make_sampler(temp=temperature),
+            sampler=make_sampler(
+                temp=temperature, top_p=self.top_p or 0.0, top_k=self.top_k or 0
+            ),
+            logits_processors=make_logits_processors(
+                repetition_penalty=self.repetition_penalty,
+                # transformers penalizes every token in the prompt and output so far;
+                # mlx defaults to the last 20, so widen it to match.
+                repetition_context_size=1_000_000,
+            ),
         ):
             pieces.append(response.text)
             output_tokens = response.generation_tokens

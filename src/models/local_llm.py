@@ -57,8 +57,26 @@ def resolve_dtype(dtype: str, device: str) -> torch.dtype:
 class LocalLLM(LLM):
     """Runs a Hugging Face causal LM locally (CPU/MPS/CUDA)."""
 
-    def __init__(self, model_name: str, device: str = "auto", dtype: str = "auto"):
+    def __init__(
+        self,
+        model_name: str,
+        device: str = "auto",
+        dtype: str = "auto",
+        top_p: float | None = None,
+        top_k: int | None = None,
+        repetition_penalty: float | None = None,
+    ):
         self.model_name = model_name
+        # None leaves the model's generation_config.json default in place.
+        self.sampler_overrides = {
+            k: v
+            for k, v in (
+                ("top_p", top_p),
+                ("top_k", top_k),
+                ("repetition_penalty", repetition_penalty),
+            )
+            if v is not None
+        }
         self.device = resolve_device(device)
         self.torch_dtype = resolve_dtype(dtype, self.device)
 
@@ -89,6 +107,7 @@ class LocalLLM(LLM):
         )
         if do_sample:
             gen_kwargs["temperature"] = temperature
+            gen_kwargs.update(self.sampler_overrides)
 
         start = time.perf_counter()
         with torch.no_grad():

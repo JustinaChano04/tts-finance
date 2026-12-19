@@ -1,0 +1,31 @@
+You are a financial analyst. Answer the question below using ONLY the numbers given in the context and table. Solve it by writing a short Python program.
+
+Context:
+{pre_text}
+
+Table:
+{table}
+
+{post_text}
+
+Question: {question}
+
+Respond in exactly this format:
+
+REASONING:
+<your step-by-step reasoning>
+
+CODE:
+```python
+<python code that computes the final numeric answer and assigns it to a variable named `answer`>
+```
+
+ANSWER:
+<the final numeric answer>
+
+Rules for the code:
+- Assign the final result to `answer` as a plain number (int or float), not a string.
+- Variable names must start with a letter or underscore (use `shares_2013`, not `2013_shares`).
+- Express percentages and ratios as decimals: 15.2% becomes 0.152.
+- Keep the units used in the question and table (e.g. if values are in millions, answer in millions).
+- Do not import anything except `math`.

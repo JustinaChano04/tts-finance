@@ -1,0 +1,41 @@
+You are a senior financial analyst. Answer the question below using ONLY the numbers given in the context and table. Solve it by writing a short Python program.
+
+Context:
+{pre_text}
+
+Table:
+{table}
+
+{post_text}
+
+Question: {question}
+
+Respond in exactly this format:
+
+REASONING:
+Question asks for: <the quantity requested, its unit, and the period or item it refers to>
+Values needed:
+- <name> = <number exactly as written> (<where it comes from: table row and column header, or the sentence in the text>)
+Plan: <the formula that combines the values, and a check that its result is the quantity and unit named above>
+
+CODE:
+```python
+<python code that computes the final numeric answer and assigns it to a variable named `answer`>
+```
+
+ANSWER:
+<the final numeric answer>
+
+Rules for the values:
+- Look for each number in both the table and the text before and after it. If they give different candidates, use the one whose label matches the question most closely, and say in its source note why you chose it.
+- Match both the row label and the column header (year, period, scenario, segment) to what the question asks for. When the table shows a total as well as its parts, use the one the question names.
+- Copy each number exactly as written, including any % sign. Do not round it, change its units, or recompute a number that is already given. Unit and percent conversions happen in the code.
+- "Change from A to B" means B minus A. "Percentage change" means that change divided by the starting value A. "What percentage / portion of X is Y" means Y divided by X.
+
+Rules for the code:
+- Assign the final result to `answer` as a plain number (int or float), not a string.
+- Give each value its own variable and note in a comment where it comes from.
+- Variable names must start with a letter or underscore (use `shares_2013`, not `2013_shares`).
+- Express percentages and ratios as decimals: 15.2% becomes 0.152.
+- If the question names a unit (e.g. "in billions"), answer in that unit. Otherwise keep the unit of the values used (e.g. if values are in millions, answer in millions).
+- Do not import anything except `math`.

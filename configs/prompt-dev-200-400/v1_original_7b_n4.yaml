@@ -1,0 +1,28 @@
+model:
+  name: "mlx-community/Qwen2.5-7B-Instruct-4bit"
+  backend: mlx
+  temperature: 0.7
+  max_new_tokens: 512
+  top_p: 0.8
+  top_k: 20
+  repetition_penalty: 1.05
+
+dataset:
+  name: finqa
+  split: validation
+  start_example: 200
+  max_examples: 200
+  table_format: original
+
+strategy:
+  name: sampling
+  num_samples: 4
+
+verifier:
+  timeout_seconds: 5
+  tolerance: 0.01
+  match_mode: percent_scale
+
+output:
+  results_dir: results/
+  run_group: prompt-dev-200-400
